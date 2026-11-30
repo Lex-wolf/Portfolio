@@ -1,4 +1,4 @@
-import { websitePrices } from "./websitesContent";
+import { websitePrices } from "./websitesContent.js";
 
 /** Page copy for /websites. Prices stay in websitesContent.js. */
 const copy = {
