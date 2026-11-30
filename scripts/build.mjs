@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { build } from "vite";
 import { siteMetadata } from "../src/siteMetadata.js";
-import { websitesSeo } from "../src/data/websitesContent.js";
+import { getWebsitesCopy } from "../src/data/websitesCopy.js";
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const projectRoot = path.resolve(scriptDir, "..");
@@ -11,9 +11,26 @@ const distDir = path.resolve(projectRoot, "dist");
 const serverEntry = path.resolve(distDir, "server/entry-server.js");
 const indexHtmlPath = path.resolve(distDir, "index.html");
 
-function metaTagsFor({ title, description, canonical }) {
+const websiteLocales = [
+  { lang: "en", htmlLang: "en", path: "/websites" },
+  { lang: "es", htmlLang: "es", path: "/es/websites" },
+  { lang: "pt", htmlLang: "pt", path: "/pt/websites" },
+];
+
+function hreflangTags() {
+  const links = websiteLocales
+    .map(
+      (locale) =>
+        `    <link rel="alternate" hreflang="${locale.lang}" href="${siteMetadata.siteUrl}${locale.path}" />`,
+    )
+    .join("\n");
+  return `${links}\n    <link rel="alternate" hreflang="x-default" href="${siteMetadata.siteUrl}/websites" />`;
+}
+
+function metaTagsFor({ title, description, canonical, alternates = "" }) {
   return `
     <link rel="canonical" href="${canonical}" />
+    ${alternates}
     <meta property="og:type" content="website" />
     <meta property="og:title" content="${title}" />
     <meta property="og:description" content="${description}" />
@@ -59,23 +76,25 @@ const homeHtml = template
 
 await fs.writeFile(indexHtmlPath, homeHtml);
 
-const websitesDir = path.resolve(distDir, "websites");
-await fs.mkdir(websitesDir, { recursive: true });
+const alternates = hreflangTags();
 
-const websitesHtml = template
-  .replace(
-    /<title>[\s\S]*?<\/title>/,
-    `<title>${websitesSeo.title}</title>`,
-  )
-  .replace(
-    /<meta\s+name="description"\s+content="[\s\S]*?"\s*\/>/,
-    `<meta name="description" content="${websitesSeo.description}" />`,
-  )
-  .replace("<!--app-head-->", metaTagsFor({
-    title: websitesSeo.title,
-    description: websitesSeo.description,
-    canonical: `${siteMetadata.siteUrl}/websites`,
-  }))
-  .replace("<!--app-html-->", render("/websites"));
-
-await fs.writeFile(path.resolve(websitesDir, "index.html"), websitesHtml);
+for (const locale of websiteLocales) {
+  const page = getWebsitesCopy(locale.lang);
+  const websitesDir = path.resolve(distDir, locale.path.slice(1));
+  await fs.mkdir(websitesDir, { recursive: true });
+  const websitesHtml = template
+    .replace("<html lang=\"en\">", `<html lang="${locale.htmlLang}">`)
+    .replace(/<title>[\s\S]*?<\/title>/, `<title>${page.seoTitle}</title>`)
+    .replace(
+      /<meta\s+name="description"\s+content="[\s\S]*?"\s*\/>/,
+      `<meta name="description" content="${page.seoDescription}" />`,
+    )
+    .replace("<!--app-head-->", metaTagsFor({
+      title: page.seoTitle,
+      description: page.seoDescription,
+      canonical: `${siteMetadata.siteUrl}${locale.path}`,
+      alternates,
+    }))
+    .replace("<!--app-html-->", render(locale.path));
+  await fs.writeFile(path.resolve(websitesDir, "index.html"), websitesHtml);
+}

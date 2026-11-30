@@ -12,6 +12,7 @@ import "./websites.css";
 import { HydrationProvider } from "./context/HydrationContext";
 import { LanguageProvider } from "./context/LanguageContext";
 import { AudienceViewProvider } from "./context/AudienceViewContext";
+import { parseWebsitesRoute } from "./utils/websitesRoute";
 
 function normalizePath(path) {
   if (!path) return "/";
@@ -24,7 +25,8 @@ const App = ({ url }) => {
   const pathname = normalizePath(
     url ?? (typeof window !== "undefined" ? window.location.pathname : "/"),
   );
-  const isWebsites = pathname === "/websites";
+  const websitesRoute = parseWebsitesRoute(pathname);
+  const isWebsites = websitesRoute.isWebsites;
 
   useEffect(() => {
     document.documentElement.classList.toggle("on-websites", isWebsites);
@@ -79,7 +81,7 @@ const App = ({ url }) => {
 
   return (
     <HydrationProvider>
-      <LanguageProvider>
+      <LanguageProvider initialLang={websitesRoute.lang ?? "en"} lockLang={isWebsites}>
         <AudienceViewProvider>
           <div className="relative isolate z-[1] w-full min-h-full">
             <div className={`app-shell${isWebsites ? " websites-route" : ""}`}>

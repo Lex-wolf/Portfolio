@@ -1,5 +1,4 @@
-import { useState } from "react";
-import { websitePrices } from "../data/websitesContent";
+import { useId, useState } from "react";
 
 const initialFields = {
   name: "",
@@ -19,38 +18,52 @@ const LANG_EMAIL = {
   both: "More than one",
 };
 
-const WebsitesQuoteForm = ({
-  selectedPlan = "Help me pick",
-  careSelected = false,
-  onPlanChange,
-  onCareChange,
-  launchPrice = websitePrices.launch.replace("From ", ""),
-  businessPrice = websitePrices.business.replace("From ", ""),
-  customPrice = websitePrices.custom.replace("From ", ""),
-  copy,
-}) => {
+const WebsitesQuoteForm = ({ copy }) => {
   const [fields, setFields] = useState(initialFields);
   const [status, setStatus] = useState("idle");
   const [errorMessage, setErrorMessage] = useState("");
+  const [errors, setErrors] = useState({});
+  const formErrorId = useId();
 
   const updateField = (key) => (event) => {
     setFields((current) => ({ ...current, [key]: event.target.value }));
+    setErrors((current) => {
+      if (!current[key]) return current;
+      const next = { ...current };
+      delete next[key];
+      return next;
+    });
+  };
+
+  const validate = () => {
+    const next = {};
+    if (!fields.name.trim()) next.name = copy.nameError;
+    if (!fields.businessName.trim()) next.businessName = copy.businessError;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fields.email.trim())) next.email = copy.emailError;
+    return next;
   };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+    const nextErrors = validate();
+    setErrors(nextErrors);
+    if (Object.keys(nextErrors).length) {
+      setStatus("idle");
+      return;
+    }
+
     setStatus("submitting");
     setErrorMessage("");
 
     const phone = fields.phone.trim();
     const extras = [
       `Need: ${fields.need}`,
-      `Plan: ${selectedPlan}${careSelected ? " + Care Plan" : ""}`,
       `Language: ${LANG_EMAIL[fields.lang] ?? fields.lang}`,
     ];
     if (phone) extras.unshift(`Phone: ${phone}`);
 
-    const message = `${extras.join("\n")}\n\n${fields.message.trim()}`;
+    const note = fields.message.trim();
+    const message = note ? `${extras.join("\n")}\n\n${note}` : extras.join("\n");
 
     const data = {
       name: fields.name.trim(),
@@ -83,8 +96,7 @@ const WebsitesQuoteForm = ({
 
       setStatus("success");
       setFields(initialFields);
-      onPlanChange?.("Help me pick");
-      onCareChange?.(false);
+      setErrors({});
     } catch (error) {
       setErrorMessage(error.message || copy.sendError);
       setStatus("error");
@@ -105,8 +117,10 @@ const WebsitesQuoteForm = ({
     );
   }
 
+  const described = (key, id) => (errors[key] ? `${id} ${formErrorId}` : undefined);
+
   return (
-    <form className="ws-form reveal" onSubmit={handleSubmit} noValidate={false}>
+    <form className="ws-form reveal" onSubmit={handleSubmit} noValidate>
       <div className="ws-frow">
         <div className="ws-field">
           <label htmlFor="quote-name">
@@ -121,6 +135,8 @@ const WebsitesQuoteForm = ({
             autoComplete="name"
             value={fields.name}
             onChange={updateField("name")}
+            aria-invalid={errors.name ? "true" : undefined}
+            aria-describedby={described("name", "quote-name-error")}
             placeholder="Jordan Lee"
           />
         </div>
@@ -137,6 +153,8 @@ const WebsitesQuoteForm = ({
             autoComplete="organization"
             value={fields.businessName}
             onChange={updateField("businessName")}
+            aria-invalid={errors.businessName ? "true" : undefined}
+            aria-describedby={described("businessName", "quote-business-error")}
             placeholder="Harbor Street Café"
           />
         </div>
@@ -157,6 +175,8 @@ const WebsitesQuoteForm = ({
             inputMode="email"
             value={fields.email}
             onChange={updateField("email")}
+            aria-invalid={errors.email ? "true" : undefined}
+            aria-describedby={described("email", "quote-email-error")}
             placeholder="you@yourbusiness.com"
           />
         </div>
@@ -196,39 +216,6 @@ const WebsitesQuoteForm = ({
       </fieldset>
 
       <fieldset className="ws-chips-group">
-        <legend>{copy.planLegend}</legend>
-        <div className="ws-chips">
-          {[
-            ["Launch", `Launch · ${launchPrice}`],
-            ["Business", `Business · ${businessPrice}`],
-            ["Custom", `Custom · ${customPrice}`],
-            ["Help me pick", copy.help],
-          ].map(([value, label]) => (
-            <label key={value}>
-              <input
-                type="radio"
-                name="plan"
-                value={value}
-                checked={selectedPlan === value}
-                onChange={() => onPlanChange?.(value)}
-              />
-              <span>{label}</span>
-            </label>
-          ))}
-          <label>
-            <input
-              type="checkbox"
-              name="care"
-              value="Care plan"
-              checked={careSelected}
-              onChange={(event) => onCareChange?.(event.target.checked)}
-            />
-            <span>{copy.care}</span>
-          </label>
-        </div>
-      </fieldset>
-
-      <fieldset className="ws-chips-group">
         <legend>{copy.langLegend}</legend>
         <div className="ws-chips">
           {copy.langs.map(([value, label]) => (
@@ -247,12 +234,8 @@ const WebsitesQuoteForm = ({
       </fieldset>
 
       <div className="ws-field">
-        <label htmlFor="quote-message">
-          {copy.goal} <span className="req" aria-hidden="true">*</span>
-          <span className="sr-only"> {copy.required}</span>
-        </label>
+        <label htmlFor="quote-message">{copy.goal}</label>
         <textarea
-          required
           id="quote-message"
           name="message"
           rows={4}
@@ -262,11 +245,12 @@ const WebsitesQuoteForm = ({
         />
       </div>
 
-      {status === "error" && (
-        <div className="form-error" role="alert">
-          {errorMessage}
-        </div>
-      )}
+      <div id={formErrorId} aria-live="polite">
+        {errors.name ? <p id="quote-name-error" className="form-error">{errors.name}</p> : null}
+        {errors.businessName ? <p id="quote-business-error" className="form-error">{errors.businessName}</p> : null}
+        {errors.email ? <p id="quote-email-error" className="form-error">{errors.email}</p> : null}
+        {status === "error" ? <p className="form-error">{errorMessage}</p> : null}
+      </div>
 
       <button className="ws-btn" type="submit" disabled={status === "submitting"}>
         <span>{status === "submitting" ? copy.sending : copy.submit}</span>

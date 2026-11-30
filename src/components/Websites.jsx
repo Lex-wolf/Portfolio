@@ -1,24 +1,35 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import WebsitesQuoteForm from "./WebsitesQuoteForm";
+import Testimonials from "./Testimonials";
 import { useLanguage } from "../context/LanguageContext";
 import { projects } from "../data/projectsData";
-import { websitePrices, websitesPlaceholders } from "../data/websitesContent";
+import { SHOW_PRICING_TIERS, testimonials, websitesPlaceholders } from "../data/websitesContent";
 import { getWebsitesCopy } from "../data/websitesCopy";
+import { siteMetadata } from "../siteMetadata";
 import chicanaImage from "../assets/chicana2.webp";
 import roseAutoImage from "../assets/roseauto.webp";
 import tacoGarageImage from "../assets/taco-garage.webp";
 import alejandroPortrait from "../assets/headshot-2026.png";
 
-const proofLast = ["Weather App", "To Do App"];
+const proofFirst = [
+  "The Taco Garage",
+  "Axe Thro Co",
+  "GOLD Events",
+  "Chicana Hummingbird",
+  "Geodesic Brasil Website",
+];
+const proofSkip = new Set(["Weather App", "To Do App", "Rose Auto Service", "Portfolio Website"]);
 
 const proofProjects = projects
-  .filter((project) => project.category === "built" && project.title !== "Portfolio Website")
+  .filter((project) => project.category === "built" && !proofSkip.has(project.title))
   .slice()
   .sort((a, b) => {
-    const aLast = proofLast.includes(a.title);
-    const bLast = proofLast.includes(b.title);
-    if (aLast !== bLast) return aLast ? 1 : -1;
-    if (aLast && bLast) return proofLast.indexOf(a.title) - proofLast.indexOf(b.title);
+    const aRank = proofFirst.indexOf(a.title);
+    const bRank = proofFirst.indexOf(b.title);
+    const aFirst = aRank !== -1;
+    const bFirst = bRank !== -1;
+    if (aFirst !== bFirst) return aFirst ? -1 : 1;
+    if (aFirst && bFirst) return aRank - bRank;
     return b.id - a.id;
   })
   .map((project) => ({
@@ -28,6 +39,7 @@ const proofProjects = projects
     image: project.image,
     alt: `Homepage of ${project.title}`,
     href: project.website,
+    isConcept: Boolean(project.isConcept),
   }));
 
 const heroShots = [
@@ -66,12 +78,9 @@ const Websites = () => {
   const [compareX, setCompareX] = useState(50);
   const [dragging, setDragging] = useState(false);
   const [railProgress, setRailProgress] = useState(0);
-  const [selectedPlan, setSelectedPlan] = useState("Help me pick");
-  const [careSelected, setCareSelected] = useState(false);
-  const [qaCount, setQaCount] = useState(0);
-  const [releaseCount, setReleaseCount] = useState(0);
-  const [countsDone, setCountsDone] = useState(false);
-  const [reduceMotion, setReduceMotion] = useState(false);
+  const [qaCount, setQaCount] = useState(10);
+  const [releaseCount, setReleaseCount] = useState(100);
+  const [openFaq, setOpenFaq] = useState(0);
 
   const compareRef = useRef(null);
   const stepsRef = useRef(null);
@@ -88,12 +97,6 @@ const Websites = () => {
   const steps = copy.steps;
   const audiences = copy.audiences;
   const faqs = copy.faqs;
-  const marqueeItems = copy.marquee;
-
-  useEffect(() => {
-    setReduceMotion(prefersReducedMotion());
-  }, []);
-
   useEffect(() => {
     const previousTitle = document.title;
     document.title = copy.seoTitle;
@@ -157,36 +160,29 @@ const Websites = () => {
 
   useEffect(() => {
     const el = statsRef.current;
-    if (!el || countsDone) return undefined;
+    if (!el) return undefined;
     const io = new IntersectionObserver(
       (entries) => {
         if (!entries[0]?.isIntersecting) return;
         io.disconnect();
-        if (prefersReducedMotion()) {
-          setQaCount(10);
-          setReleaseCount(100);
-          setCountsDone(true);
-          return;
-        }
+        if (prefersReducedMotion()) return;
         const t0 = performance.now();
         const tick = (t) => {
           const k = Math.min(1, (t - t0) / 1400);
           const eased = 1 - (1 - k) ** 3;
           setQaCount(Math.round(10 * eased));
           setReleaseCount(Math.round(100 * eased));
-          if (k < 1) {
-            requestAnimationFrame(tick);
-          } else {
-            setCountsDone(true);
-          }
+          if (k < 1) requestAnimationFrame(tick);
         };
+        setQaCount(0);
+        setReleaseCount(0);
         requestAnimationFrame(tick);
       },
       { threshold: 0.5 },
     );
     io.observe(el);
     return () => io.disconnect();
-  }, [countsDone]);
+  }, []);
 
   useEffect(() => {
     const cmp = compareRef.current;
@@ -219,7 +215,7 @@ const Websites = () => {
     const cmp = compareRef.current;
     if (!cmp) return;
     const r = cmp.getBoundingClientRect();
-    const next = Math.max(3, Math.min(97, ((clientX - r.left) / r.width) * 100));
+    const next = Math.max(0, Math.min(100, ((clientX - r.left) / r.width) * 100));
     setCompareX(next);
   };
 
@@ -259,19 +255,61 @@ const Websites = () => {
     if (browserRef.current) browserRef.current.style.transform = "";
   };
 
-  const selectPlan = (planName) => {
-    if (planName === "Care Plan") {
-      setCareSelected(true);
-      return;
+  const nudgeCompare = (delta) => {
+    setCompareX((value) => Math.max(0, Math.min(100, value + delta)));
+  };
+
+  const onCompareKeyDown = (event) => {
+    if (event.key === "ArrowLeft" || event.key === "ArrowDown") {
+      event.preventDefault();
+      nudgeCompare(-5);
+    } else if (event.key === "ArrowRight" || event.key === "ArrowUp") {
+      event.preventDefault();
+      nudgeCompare(5);
+    } else if (event.key === "Home") {
+      event.preventDefault();
+      setCompareX(0);
+    } else if (event.key === "End") {
+      event.preventDefault();
+      setCompareX(100);
     }
-    setSelectedPlan(planName);
   };
 
   const shot = heroShots[shotIndex];
-  const marqueeLoop = [...marqueeItems, ...marqueeItems];
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "ProfessionalService",
+        name: "Alex Curiel",
+        url: `${siteMetadata.siteUrl}/websites`,
+        founder: { "@type": "Person", name: "Alejandro Curiel" },
+        areaServed: "San Diego",
+        availableLanguage: ["en", "es", "pt"],
+        makesOffer: {
+          "@type": "Offer",
+          priceSpecification: {
+            "@type": "PriceSpecification",
+            minPrice: 900,
+            maxPrice: 3400,
+            priceCurrency: "USD",
+          },
+        },
+      },
+      {
+        "@type": "FAQPage",
+        mainEntity: faqs.map((item) => ({
+          "@type": "Question",
+          name: item.question,
+          acceptedAnswer: { "@type": "Answer", text: item.answer },
+        })),
+      },
+    ],
+  };
 
   return (
     <div className="websites">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <header
         className="ws-hero"
         ref={heroRef}
@@ -321,7 +359,7 @@ const Websites = () => {
                   →
                 </span>
               </a>
-              <a className="ws-ghost" href="#pricing">
+              <a className="ws-ghost" href="#process">
                 {copy.seePricing}
               </a>
             </div>
@@ -349,30 +387,30 @@ const Websites = () => {
                     width={1200}
                     height={650}
                     decoding="async"
-                    fetchPriority={i === 0 ? "high" : "low"}
+                    fetchpriority={i === 0 ? "high" : "low"}
                   />
                 ))}
               </div>
             </div>
-            <div className="ws-float ws-f1" aria-hidden="true">
-              <span className="ws-ic">98</span>
+            <div className="ws-float ws-f1">
+              <span className="ws-ic" aria-hidden="true">98</span>
               <div>
                 {copy.floatFast}
-                <small>{copy.floatFastSmall}</small>
+                <small className="sr-only">{copy.floatFastSmall}</small>
               </div>
             </div>
-            <div className="ws-float ws-f2" aria-hidden="true">
-              <span className="ws-ic">A11y</span>
+            <div className="ws-float ws-f2">
+              <span className="ws-ic" aria-hidden="true">A11y</span>
               <div>
                 {copy.floatA11y}
-                <small>WCAG 2.2</small>
+                <small className="sr-only">{copy.floatA11ySmall}</small>
               </div>
             </div>
-            <div className="ws-float ws-f3" aria-hidden="true">
-              <span className="ws-ic">G</span>
+            <div className="ws-float ws-f3">
+              <span className="ws-ic" aria-hidden="true">G</span>
               <div>
                 {copy.floatGoogle}
-                <small>{copy.floatGoogleSmall}</small>
+                <small className="sr-only">{copy.floatGoogleSmall}</small>
               </div>
             </div>
             <p className="ws-caption">
@@ -387,19 +425,11 @@ const Websites = () => {
         </div>
       </header>
 
-      <div className="ws-marquee" aria-hidden="true">
-        <div className="ws-track">
-          {marqueeLoop.map((item, i) => (
-            <span key={`${item}-${i}`}>{item}</span>
-          ))}
-        </div>
-      </div>
-
       <section className="ws-s" aria-labelledby="who-heading">
         <div className="container">
           <div className="ws-head reveal">
             <div>
-              <p className="ws-eyebrow">{copy.whoEyebrow}</p>
+              <Eyebrow text={copy.whoEyebrow} />
               <h2 id="who-heading" className="ws-disp">
                 {copy.whoHeading}
               </h2>
@@ -425,7 +455,7 @@ const Websites = () => {
         <div className="container">
           <div className="ws-head reveal">
             <div>
-              <p className="ws-eyebrow">{copy.compareEyebrow}</p>
+              <Eyebrow text={copy.compareEyebrow} />
               <h2 id="compare-heading" className="ws-disp">
                 {copy.compareHeading}
               </h2>
@@ -437,27 +467,10 @@ const Websites = () => {
             id="compare"
             ref={compareRef}
             style={{ "--x": `${compareX}%` }}
-            role="slider"
-            aria-label={`${copy.beforeAlt}. ${copy.afterAlt}`}
-            tabIndex={0}
             onPointerDown={onComparePointerDown}
             onPointerMove={onComparePointerMove}
             onPointerUp={onComparePointerUp}
             onPointerCancel={onComparePointerUp}
-            onKeyDown={(event) => {
-              if (event.key === "ArrowLeft") {
-                event.preventDefault();
-                setCompareX((x) => Math.max(3, x - 4));
-              }
-              if (event.key === "ArrowRight") {
-                event.preventDefault();
-                setCompareX((x) => Math.min(97, x + 4));
-              }
-            }}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={Math.round(compareX)}
-            aria-valuetext={`${Math.round(compareX)} ${copy.compareValue}`}
           >
             <div className="ws-pane ws-before">
               <div className="ws-fb">
@@ -483,7 +496,7 @@ const Websites = () => {
                   <b>{copy.fbName}</b>
                   <span>{copy.mockNav}</span>
                 </div>
-                <h4>{copy.mockHeading}</h4>
+                <p className="ws-mock-heading">{copy.mockHeading}</p>
                 <div className="ws-row">
                   {copy.mockActions.map((action) => (
                     <span key={action}>{action}</span>
@@ -505,7 +518,17 @@ const Websites = () => {
                 </div>
               </div>
             </div>
-            <div className="ws-handle" aria-hidden="true" />
+            <button
+              type="button"
+              className="ws-handle"
+              role="slider"
+              aria-label={copy.sliderLabel}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.round(compareX)}
+              aria-valuetext={`${Math.round(compareX)} ${copy.compareValue}`}
+              onKeyDown={onCompareKeyDown}
+            />
             <span className="ws-tag ws-tag-l">{copy.tagBefore}</span>
             <span className="ws-tag ws-tag-r">{copy.tagAfter}</span>
           </div>
@@ -527,13 +550,14 @@ const Websites = () => {
         <div className="container">
           <div className="ws-head reveal">
             <div>
-              <p className="ws-eyebrow">{copy.priceEyebrow}</p>
+              <Eyebrow text={copy.priceEyebrow} />
               <h2 id="packages-heading" className="ws-disp">
                 {copy.priceHeading}
               </h2>
             </div>
-            <p>{copy.priceLede}</p>
+            {SHOW_PRICING_TIERS ? <p>{copy.priceLede}</p> : null}
           </div>
+          {SHOW_PRICING_TIERS ? (
           <div className="ws-plans">
             {packages.map((pkg) => {
               const { from, amount } = priceParts(pkg.price);
@@ -557,45 +581,48 @@ const Websites = () => {
                       <li key={item}>{item}</li>
                     ))}
                   </ul>
-                  <a className="ws-cta" href="#quote" onClick={() => selectPlan(pkg.id)}>
+                  <a className="ws-cta" href="#quote">
                     {pkg.cta} <span aria-hidden="true">→</span>
                   </a>
                 </article>
               );
             })}
           </div>
-          <p className="ws-fineprint">{copy.fineprint}</p>
+          ) : (
+            <div className="ws-range reveal">
+              <p>{copy.priceLede}</p>
+              <p>{copy.priceCare}</p>
+              <a className="ws-btn" href="#quote">
+                <span>{copy.quoteCta}</span>
+                <span className="ws-arr" aria-hidden="true">→</span>
+              </a>
+            </div>
+          )}
+          {SHOW_PRICING_TIERS ? <p className="ws-fineprint">{copy.fineprint}</p> : null}
         </div>
       </section>
 
       <section className="ws-s ws-about" aria-labelledby="why-heading">
         <div className="container ws-about-grid">
           <div className="reveal">
-            <p className="ws-eyebrow ws-eyebrow-on-dark">{copy.aboutEyebrow}</p>
+            <Eyebrow text={copy.aboutEyebrow} className="ws-eyebrow-on-dark" />
             <h2 id="why-heading" className="ws-disp">
               {copy.aboutHeading}
               <span className="ws-em">.</span>
             </h2>
-            <p className="ws-sub">{copy.aboutSub}</p>
-            <p>
-              {copy.aboutP1} <strong>{copy.aboutCred}</strong> {copy.aboutP1b}
-            </p>
-            <p>{copy.aboutP2}</p>
-            <p>
-              <strong>{copy.aboutLang}</strong>
-            </p>
+            <p>{copy.aboutBody}</p>
             <div className="ws-stats" ref={statsRef}>
               <div>
                 <b>
-                  {qaCount}
-                  {countsDone || reduceMotion ? "+" : ""}
+                  <span className="sr-only">10+</span>
+                  <span aria-hidden="true">{qaCount}+</span>
                 </b>
                 <span>{copy.statYears}</span>
               </div>
               <div>
                 <b>
-                  {releaseCount}
-                  {countsDone || reduceMotion ? "+" : ""}
+                  <span className="sr-only">100+</span>
+                  <span aria-hidden="true">{releaseCount}+</span>
                 </b>
                 <span>{copy.statReleases}</span>
               </div>
@@ -632,11 +659,11 @@ const Websites = () => {
         </div>
       </section>
 
-      <section className="ws-s" aria-labelledby="process-heading">
+      <section className="ws-s" id="process" aria-labelledby="process-heading">
         <div className="container">
           <div className="ws-head reveal">
             <div>
-              <p className="ws-eyebrow">{copy.processEyebrow}</p>
+              <Eyebrow text={copy.processEyebrow} />
               <h2 id="process-heading" className="ws-disp">
                 {copy.processHeading}
               </h2>
@@ -663,11 +690,11 @@ const Websites = () => {
         </div>
       </section>
 
-      <section className="ws-s ws-work" aria-labelledby="proof-heading">
+      <section className="ws-s ws-work" id="proof" aria-labelledby="proof-heading">
         <div className="container">
           <div className="ws-head reveal">
             <div>
-              <p className="ws-eyebrow">{copy.proofEyebrow}</p>
+              <Eyebrow text={copy.proofEyebrow} />
               <h2 id="proof-heading" className="ws-disp">
                 {copy.proofHeading}
               </h2>
@@ -677,7 +704,13 @@ const Websites = () => {
           <ul className="ws-proj">
             {proofProjects.map((project) => (
               <li key={project.title}>
-                <a href={project.href} target="_blank" rel="noreferrer" className="ws-card reveal">
+                <a
+                  href={project.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="ws-card reveal"
+                  aria-label={copy.visitAria.replace("{title}", project.title)}
+                >
                   <div className="ws-im">
                     <img
                       src={project.image}
@@ -687,7 +720,13 @@ const Websites = () => {
                       loading="lazy"
                       decoding="async"
                     />
-                    <span className="ws-view">{copy.visit}</span>
+                    {project.isConcept ? <span className="ws-concept">{copy.concept}</span> : null}
+                    <span className="ws-view">
+                      <span className="sr-only">{copy.visitAria.replace("{title}", project.title)}</span>
+                      <span aria-hidden="true">
+                        {copy.visit} <span aria-hidden="true">↗</span>
+                      </span>
+                    </span>
                   </div>
                   <div className="ws-bd">
                     <span className="ws-t">{copy.tags[project.title] ?? project.tag}</span>
@@ -705,7 +744,7 @@ const Websites = () => {
         <div className="container">
           <div className="ws-head reveal">
             <div>
-              <p className="ws-eyebrow">{copy.clientsEyebrow}</p>
+              <Eyebrow text={copy.clientsEyebrow} />
               <h2 id="testimonials-heading" className="ws-disp">
                 {copy.clientsHeading}
               </h2>
@@ -715,7 +754,13 @@ const Websites = () => {
           <ul className="ws-testimonials">
             {copy.clients.map((item) => (
               <li key={item.href}>
-                <a href={item.href} target="_blank" rel="noreferrer" className="ws-testimonial reveal">
+                <a
+                  href={item.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="ws-testimonial reveal"
+                  aria-label={copy.visitAria.replace("{title}", item.name)}
+                >
                   <p>{item.text}</p>
                   <span className="ws-testimonial-foot">
                     <span className="ws-testimonial-mark" aria-hidden="true">
@@ -725,7 +770,12 @@ const Websites = () => {
                       <span className="ws-testimonial-name">{item.name}</span>
                       <span className="ws-testimonial-biz">{item.business}</span>
                     </span>
-                    <span className="ws-testimonial-open">{copy.visit}</span>
+                    <span className="ws-testimonial-open">
+                      <span className="sr-only">{copy.visitAria.replace("{title}", item.name)}</span>
+                      <span aria-hidden="true">
+                        {copy.visit} <span aria-hidden="true">↗</span>
+                      </span>
+                    </span>
                   </span>
                 </a>
               </li>
@@ -734,28 +784,41 @@ const Websites = () => {
         </div>
       </section>
 
-      <section className="ws-s" aria-labelledby="faq-heading">
+      <Testimonials items={testimonials} heading={copy.quotesHeading} />
+
+      <section className="ws-s" id="faq" aria-labelledby="faq-heading">
         <div className="container ws-faq-grid">
           <div>
-            <p className="ws-eyebrow">{copy.faqEyebrow}</p>
+            <Eyebrow text={copy.faqEyebrow} />
             <h2 id="faq-heading" className="ws-disp">
               {copy.faqHeading}
             </h2>
           </div>
           <div className="ws-faq reveal">
-            {faqs.map((item, index) => (
-              <details key={item.question} name={faqId}>
-                <summary>
-                  {item.question}
-                  <span className="ws-pm" aria-hidden="true">
-                    +
-                  </span>
-                </summary>
-                <div className="ws-ans" id={`${faqId}-${index}`}>
-                  <p>{item.answer}</p>
+            {faqs.map((item, index) => {
+              const panelId = `${faqId}-${index}`;
+              const expanded = openFaq === index;
+              return (
+                <div key={item.question} className="ws-faq-item">
+                  <h3>
+                    <button
+                      type="button"
+                      aria-expanded={expanded}
+                      aria-controls={panelId}
+                      onClick={() => setOpenFaq(expanded ? -1 : index)}
+                    >
+                      {item.question}
+                      <span className="ws-pm" aria-hidden="true">
+                        {expanded ? "–" : "+"}
+                      </span>
+                    </button>
+                  </h3>
+                  <div className="ws-ans" id={panelId} hidden={!expanded}>
+                    <p>{item.answer}</p>
+                  </div>
                 </div>
-              </details>
-            ))}
+              );
+            })}
           </div>
         </div>
       </section>
@@ -764,7 +827,7 @@ const Websites = () => {
         <div className="ws-blob ws-blob-a ws-blob-contact" aria-hidden="true" />
         <div className="container ws-contact-grid">
           <div className="reveal">
-            <p className="ws-eyebrow">{copy.quoteEyebrow}</p>
+            <Eyebrow text={copy.quoteEyebrow} />
             <h2 id="quote-heading" className="ws-disp">
               {copy.quoteHeading}
             </h2>
@@ -790,20 +853,21 @@ const Websites = () => {
               </li>
             </ul>
           </div>
-          <WebsitesQuoteForm
-            selectedPlan={selectedPlan}
-            careSelected={careSelected}
-            onPlanChange={setSelectedPlan}
-            onCareChange={setCareSelected}
-            launchPrice={websitePrices.launch.replace("From ", "")}
-            businessPrice={websitePrices.business.replace("From ", "")}
-            customPrice={websitePrices.custom.replace("From ", "")}
-            copy={copy.form}
-          />
+          <WebsitesQuoteForm copy={copy.form} />
         </div>
       </section>
     </div>
   );
 };
+
+function Eyebrow({ text, className = "" }) {
+  const match = /^(\d+\s*\/\s*)([\s\S]*)$/.exec(text);
+  return (
+    <p className={`ws-eyebrow${className ? ` ${className}` : ""}`}>
+      {match ? <span aria-hidden="true">{match[1]}</span> : null}
+      {match ? match[2] : text}
+    </p>
+  );
+}
 
 export default Websites;

@@ -33,6 +33,7 @@ import goldEvents from "../assets/gold-events.webp";
 import neuroplasticityLab from "../assets/neuroplasticity-lab.webp";
 import axeThroCo from "../assets/axe-throco.webp";
 
+/** Optional `isConcept: true` shows a Concept tag on the /websites proof grid. Default is false. */
 export const projects = [
   // Frontend Projects
   {

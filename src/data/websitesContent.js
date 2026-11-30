@@ -15,14 +15,19 @@ export const heroSwapPhrases = [
   "Yelp listing.",
   "link in bio.",
   "2014 website.",
-  "Wix page.",
-  "Squarespace page.",
 ];
 
+/** Flip to true to show the Launch / Business / Custom / Care cards again. */
+export const SHOW_PRICING_TIERS = false;
+
+/** Empty until real quotes exist. The section renders only when this has items. */
+export const testimonials = [];
+
 export const websitesSeo = {
-  title: "Websites for local businesses — alex.curiel",
+  title: "Websites for local businesses in San Diego | Alex Curiel",
   description:
-    "A clear website for your restaurant, clinic, shop, or trade. Show up on Google, look trustworthy, and make it easy for people to call or walk in. Free quote.",
+    "Clear, fast websites for restaurants, clinics, shops, and trades. Show up on Google, get more calls and walk-ins. You own the site. Free quote.",
+  areaServed: "San Diego",
 };
 
 /**

@@ -15,13 +15,15 @@ function htmlLang(lang) {
 
 const LanguageContext = createContext(null);
 
-export function LanguageProvider({ children }) {
-  const [lang, setLangState] = useState("en");
+export function LanguageProvider({ children, initialLang = "en", lockLang = false }) {
+  const [lang, setLangState] = useState(LANGS.includes(initialLang) ? initialLang : "en");
 
   useEffect(() => {
+    if (lockLang) return undefined;
     const stored = window.localStorage.getItem(STORAGE_KEY);
     if (LANGS.includes(stored)) setLangState(stored);
-  }, []);
+    return undefined;
+  }, [lockLang]);
 
   useEffect(() => {
     document.documentElement.lang = htmlLang(lang);

@@ -159,6 +159,7 @@ section { padding: 5.5rem 0; }
   font-size: 0.68rem;
   letter-spacing: 0.08em;
 }
+.lang-toggle a,
 .lang-toggle button {
   background: transparent;
   color: var(--text-muted);
@@ -173,10 +174,20 @@ section { padding: 5.5rem 0; }
   min-width: 40px;
   transition: background-color 0.2s ease, color 0.2s ease;
 }
+.lang-toggle a.active,
 .lang-toggle button.active {
   background: var(--accent);
   color: #fff;
 }
+.lang-toggle a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  min-width: 24px;
+  min-height: 24px;
+}
+.lang-toggle a:not(.active):hover,
 .lang-toggle button:not(.active):hover { color: var(--accent); }
 .hamburger { display: none; background: transparent; border: 1px solid var(--border); width: 44px; height: 44px; border-radius: 8px; align-items: center; justify-content: center; cursor: pointer; color: var(--text-primary); }
 @media (max-width: 720px) {
