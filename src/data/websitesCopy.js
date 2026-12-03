@@ -189,7 +189,7 @@ const copy = {
     quoteHeading: "Ready? Tell me about the business.",
     quoteLede: "A few lines is enough. I’ll reply within a day with a price and what the first version would include. Or just call — that’s often easier.",
     emailLabel: "Email",
-    callLabel: "Call or text",
+    whatsappLabel: "WhatsApp",
     form: {
       name: "Your name",
       business: "Business name",
@@ -223,7 +223,7 @@ const copy = {
       submit: "Get a free quote",
       doneTitle: "Got it — thanks!",
       doneBody: "I’ll reply within a day with a price and a plan. Check your inbox (and spam, just in case).",
-      sendError: "That message did not send. Try again, or use the email or phone number beside the form.",
+      sendError: "That message did not send. Try again, or use the email or WhatsApp link beside the form.",
     },
   },
   es: {
@@ -413,7 +413,7 @@ const copy = {
     quoteHeading: "¿Listo? Cuéntame del negocio.",
     quoteLede: "Con unas líneas basta. Respondo en un día con un precio y qué incluiría la primera versión. O llama — a veces es más fácil.",
     emailLabel: "Correo",
-    callLabel: "Llama o escribe",
+    whatsappLabel: "WhatsApp",
     form: {
       name: "Tu nombre",
       business: "Nombre del negocio",
@@ -447,7 +447,7 @@ const copy = {
       submit: "Pide una cotización",
       doneTitle: "Listo — gracias.",
       doneBody: "Respondo en un día con un precio y un plan. Revisa tu bandeja (y el spam, por si acaso).",
-      sendError: "Ese mensaje no se envió. Intenta de nuevo, o usa el correo o el teléfono al lado del formulario.",
+      sendError: "Ese mensaje no se envió. Intenta de nuevo, o usa el correo o WhatsApp al lado del formulario.",
     },
   },
   pt: {
@@ -637,7 +637,7 @@ const copy = {
     quoteHeading: "Pronto? Me conta do negócio.",
     quoteLede: "Algumas linhas bastam. Respondo em um dia com um preço e o que a primeira versão incluiria. Ou ligue — às vezes é mais fácil.",
     emailLabel: "E-mail",
-    callLabel: "Ligue ou mande mensagem",
+    whatsappLabel: "WhatsApp",
     form: {
       name: "Seu nome",
       business: "Nome do negócio",
@@ -671,7 +671,7 @@ const copy = {
       submit: "Peça um orçamento",
       doneTitle: "Recebi — obrigado.",
       doneBody: "Respondo em um dia com um preço e um plano. Confira a caixa de entrada (e o spam, por via das dúvidas).",
-      sendError: "Essa mensagem não foi enviada. Tente de novo, ou use o e-mail ou o telefone ao lado do formulário.",
+      sendError: "Essa mensagem não foi enviada. Tente de novo, ou use o e-mail ou o WhatsApp ao lado do formulário.",
     },
   },
 };

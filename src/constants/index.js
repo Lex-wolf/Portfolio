@@ -234,7 +234,6 @@ export const PROJECTS = [
 
 export const CONTACT = {
   address: "World Wide Remote",
-  phoneNo: "+1 619 - 786 0658 ",
   email: "info@alexcuriel.com",
 };
 

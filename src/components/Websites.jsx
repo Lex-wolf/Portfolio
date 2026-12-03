@@ -843,10 +843,14 @@ const Websites = () => {
                 </a>
               </li>
               <li>
-                <a href="tel:+16197928464">
+                <a
+                  href="https://wa.me/16197938464"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
                   <span>
-                    <small>{copy.callLabel}</small>
-                    (619) 792-8464
+                    <small>{copy.whatsappLabel}</small>
+                    WhatsApp
                   </span>
                   <span aria-hidden="true">↗</span>
                 </a>
