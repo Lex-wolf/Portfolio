@@ -19,11 +19,14 @@ export function LanguageProvider({ children, initialLang = "en", lockLang = fals
   const [lang, setLangState] = useState(LANGS.includes(initialLang) ? initialLang : "en");
 
   useEffect(() => {
-    if (lockLang) return undefined;
+    if (lockLang) {
+      if (LANGS.includes(initialLang)) window.localStorage.setItem(STORAGE_KEY, initialLang);
+      return undefined;
+    }
     const stored = window.localStorage.getItem(STORAGE_KEY);
     if (LANGS.includes(stored)) setLangState(stored);
     return undefined;
-  }, [lockLang]);
+  }, [lockLang, initialLang]);
 
   useEffect(() => {
     document.documentElement.lang = htmlLang(lang);

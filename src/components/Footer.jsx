@@ -13,6 +13,7 @@ const Footer = ({ path = "/" }) => {
           <a href={sectionHref("about")}>{t("nav.about")}</a>
           <a href={sectionHref("projects")}>{t("nav.workLink")}</a>
           <a href={sectionHref("contact")}>{t("nav.contactLink")}</a>
+          <a href="/privacy">{t("privacy.footerLink")}</a>
         </div>
         <div className="right" style={{ display: "flex", justifyContent: "flex-end", gap: "0.8rem", flexWrap: "wrap" }}>
           <a href="https://github.com" target="_blank" rel="noreferrer">GITHUB</a>

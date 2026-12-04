@@ -41,7 +41,7 @@ export const websitesPlaceholders = {
     custom: "Scoped with the quote",
     care: "Starts after launch",
   },
-  careOptionalNote: "Optional — not required to own your site. Cancel any time.",
+  careOptionalNote: "Optional — not required to own your site. Renews monthly until you email info@alexcuriel.com to cancel.",
   portraitAlt: "Alejandro Curiel",
   beforeAfter: {
     heading: "Same business. Two first impressions.",

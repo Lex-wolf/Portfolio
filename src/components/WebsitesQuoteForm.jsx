@@ -252,6 +252,9 @@ const WebsitesQuoteForm = ({ copy }) => {
         {status === "error" ? <p className="form-error">{errorMessage}</p> : null}
       </div>
 
+      <p>
+        <a href="/privacy">{copy.privacyLink}</a>
+      </p>
       <button className="ws-btn" type="submit" disabled={status === "submitting"}>
         <span>{status === "submitting" ? copy.sending : copy.submit}</span>
         <span className="ws-arr" aria-hidden="true">

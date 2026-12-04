@@ -7,6 +7,7 @@ import Experience from "./components/Experience";
 import ProjectsNew from "./components/ProjectsNew";
 import Contact from "./components/Contact";
 import Footer from "./components/Footer";
+import Privacy from "./components/Privacy";
 import Websites from "./components/Websites";
 import "./websites.css";
 import { HydrationProvider } from "./context/HydrationContext";
@@ -27,6 +28,7 @@ const App = ({ url }) => {
   );
   const websitesRoute = parseWebsitesRoute(pathname);
   const isWebsites = websitesRoute.isWebsites;
+  const isPrivacy = pathname === "/privacy";
 
   useEffect(() => {
     document.documentElement.classList.toggle("on-websites", isWebsites);
@@ -94,6 +96,10 @@ const App = ({ url }) => {
               {isWebsites ? (
                 <main id="websites-main">
                   <Websites />
+                </main>
+              ) : isPrivacy ? (
+                <main>
+                  <Privacy />
                 </main>
               ) : (
                 <main>

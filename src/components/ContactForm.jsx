@@ -277,7 +277,14 @@ const ContactForm = () => {
         />
       </div>
 
-      {status === "error" && <div className="form-error">{errorMessage}</div>}
+      <p>
+        <a href="/privacy">{t("contact.privacyLink")}</a>
+      </p>
+      {status === "error" && (
+        <div className="form-error" role="alert">
+          {errorMessage}
+        </div>
+      )}
       <button className="btn btn-primary contact-submit" disabled={status === "submitting"} type="submit">
         {status === "submitting" ? <span className="spinner" /> : t("contact.button")}
       </button>

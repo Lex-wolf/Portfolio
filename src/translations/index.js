@@ -154,6 +154,27 @@ export const translations = {
       successBody: "I'll get back to you as soon as possible.",
       errorGeneric: "Something went wrong. Please try again.",
       errorSend: "Failed to send message. Please try again.",
+      privacyLink: "Privacy notice",
+    },
+    privacy: {
+      footerLink: "Privacy",
+      heading: "Privacy notice",
+      intro:
+        "This notice describes what this website actually does with a message you send. It is not a lawyer-drafted policy. Alejandro Curiel does not publish a street address. Write to the email below.",
+      collectHeading: "What you send",
+      collectBody:
+        "The contact form asks for your name, email, inquiry type, and message. Employment inquiries can include a company and role. Project inquiries can include a business name and project type. The quote form asks for your name, business name, and email, and can include a phone number and a note about what you need. Nothing is pre-checked for marketing.",
+      useHeading: "How it is used",
+      useBody:
+        "Messages are sent only so Alejandro can reply about work. The phone number, if you add one, is for that reply. This site does not send marketing email or marketing texts, does not sell personal information, and does not share it for advertising. There is no session recording.",
+      processorsHeading: "Who else receives it",
+      processorsBody:
+        "Form messages are delivered by Resend to info@alexcuriel.com. The company that hosts this website receives the page request, which includes your IP address, the way any host does. Fonts are files on this site. No card numbers are collected.",
+      careHeading: "Optional monthly care plan",
+      careBody:
+        "If you later agree to the optional care plan, it is $79 a month for hosting, updates, backups, and small changes. It renews each month until you cancel. It is not required to own the site. Cancel with the same kind of message you used to ask for it: email info@alexcuriel.com. The site stays up through the month already paid. This page does not sign you up and does not store a consent record, because signup does not happen here.",
+      contactHeading: "Questions",
+      contactBody: "Email",
     },
   },
 
@@ -313,6 +334,27 @@ export const translations = {
       successBody: "Te responderé lo antes posible.",
       errorGeneric: "Algo salió mal. Intenta de nuevo.",
       errorSend: "No se pudo enviar el mensaje. Intenta de nuevo.",
+      privacyLink: "Aviso de privacidad",
+    },
+    privacy: {
+      footerLink: "Privacidad",
+      heading: "Aviso de privacidad",
+      intro:
+        "Este aviso describe lo que este sitio hace con un mensaje que envías. No es un texto redactado por un abogado. Alejandro Curiel no publica una dirección postal. Escribe al correo de abajo.",
+      collectHeading: "Qué envías",
+      collectBody:
+        "El formulario de contacto pide nombre, correo, tipo de consulta y mensaje. Una consulta de empleo puede incluir empresa y puesto. Una consulta de proyecto puede incluir el nombre del negocio y el tipo de proyecto. El formulario de cotización pide nombre, negocio y correo, y puede incluir un teléfono y una nota. Nada viene marcado para publicidad.",
+      useHeading: "Para qué se usa",
+      useBody:
+        "Los mensajes se envían solo para que Alejandro responda sobre el trabajo. El teléfono, si lo agregas, es para esa respuesta. Este sitio no manda correos ni mensajes de publicidad, no vende información personal y no la comparte para anuncios. No hay grabación de la sesión.",
+      processorsHeading: "Quién más la recibe",
+      processorsBody:
+        "Resend entrega los mensajes del formulario a info@alexcuriel.com. La empresa que hospeda este sitio recibe la visita, incluida la dirección IP, como cualquier hospedaje. Las fuentes son archivos de este sitio. No se piden números de tarjeta.",
+      careHeading: "Plan de cuidado mensual, opcional",
+      careBody:
+        "Si después aceptas el plan de cuidado opcional, son $79 al mes por hosting, actualizaciones, copias y cambios pequeños. Se renueva cada mes hasta que lo canceles. No hace falta para ser dueño del sitio. Se cancela igual que se pide: un correo a info@alexcuriel.com. El sitio sigue en línea el mes ya pagado. Esta página no te inscribe y no guarda un registro de consentimiento, porque la inscripción no ocurre aquí.",
+      contactHeading: "Preguntas",
+      contactBody: "Correo",
     },
   },
 
@@ -469,6 +511,27 @@ export const translations = {
       successBody: "Respondo assim que puder.",
       errorGeneric: "Algo deu errado. Tente de novo.",
       errorSend: "Não foi possível enviar a mensagem. Tente de novo.",
+      privacyLink: "Aviso de privacidade",
+    },
+    privacy: {
+      footerLink: "Privacidade",
+      heading: "Aviso de privacidade",
+      intro:
+        "Este aviso descreve o que este site faz com uma mensagem que você envia. Não é um texto escrito por advogado. Alejandro Curiel não publica endereço postal. Escreva para o e-mail abaixo.",
+      collectHeading: "O que você envia",
+      collectBody:
+        "O formulário de contato pede nome, e-mail, tipo de contato e mensagem. Um contato de emprego pode incluir empresa e cargo. Um contato de projeto pode incluir o nome do negócio e o tipo de projeto. O formulário de orçamento pede nome, negócio e e-mail, e pode incluir um telefone e uma nota. Nada vem marcado para publicidade.",
+      useHeading: "Para que serve",
+      useBody:
+        "As mensagens são enviadas só para o Alejandro responder sobre o trabalho. O telefone, se você incluir, é para essa resposta. Este site não envia e-mail nem mensagem de publicidade, não vende informação pessoal e não a compartilha para anúncios. Não há gravação da sessão.",
+      processorsHeading: "Quem mais recebe",
+      processorsBody:
+        "A Resend entrega as mensagens do formulário para info@alexcuriel.com. A empresa que hospeda este site recebe a visita, inclusive o endereço IP, como qualquer hospedagem. As fontes são arquivos deste site. Números de cartão não são pedidos.",
+      careHeading: "Plano de cuidado mensal, opcional",
+      careBody:
+        "Se você depois aceitar o plano de cuidado opcional, são $79 por mês para hospedagem, atualizações, cópias e mudanças pequenas. Ele renova todo mês até você cancelar. Não é obrigatório para ser dono do site. O cancelamento é do mesmo tipo que o pedido: um e-mail para info@alexcuriel.com. O site continua no ar pelo mês já pago. Esta página não inscreve você e não guarda registro de consentimento, porque a inscrição não acontece aqui.",
+      contactHeading: "Dúvidas",
+      contactBody: "E-mail",
     },
   },
 };

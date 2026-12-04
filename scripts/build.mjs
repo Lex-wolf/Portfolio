@@ -76,6 +76,22 @@ const homeHtml = template
 
 await fs.writeFile(indexHtmlPath, homeHtml);
 
+const privacyDir = path.resolve(distDir, "privacy");
+await fs.mkdir(privacyDir, { recursive: true });
+const privacyHtml = template
+  .replace(/<title>[\s\S]*?<\/title>/, "<title>Privacy notice | Alejandro Curiel</title>")
+  .replace(
+    /<meta\s+name="description"\s+content="[\s\S]*?"\s*\/>/,
+    `<meta name="description" content="What this website does with messages you send." />`,
+  )
+  .replace("<!--app-head-->", metaTagsFor({
+    title: "Privacy notice | Alejandro Curiel",
+    description: "What this website does with messages you send.",
+    canonical: `${siteMetadata.siteUrl}/privacy`,
+  }))
+  .replace("<!--app-html-->", render("/privacy"));
+await fs.writeFile(path.resolve(privacyDir, "index.html"), privacyHtml);
+
 const alternates = hreflangTags();
 
 for (const locale of websiteLocales) {
