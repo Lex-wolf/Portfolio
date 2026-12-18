@@ -3,7 +3,6 @@ import project2 from "../assets/todo.webp";
 import project3 from "../assets/profile2.webp";
 import ftp2Image from "../assets/FTP2.webp";
 import project6 from "../assets/geobrasil.webp";
-import PizzaBar from "../assets/PizzaBar.webp";
 import RoseAuto from "../assets/roseauto.webp";
 import ecWebsite from "../assets/ec-website.webp";
 import ecApp from "../assets/ec-app.webp";
@@ -117,16 +116,6 @@ export const projects = [
     technologies: ["React", "Tailwind CSS", "Vite", "JavaScript", "SEO", "GoDaddy", "Vercel"],
     image: RoseAuto,
     website: "https://www.roseautoservice.com",
-  },
-  {
-    id: 2,
-    title: "Axe Thro Co's Pizza Bar",
-    category: "built",
-    description: "Bold landing page for wood-fired pizzas and axe throwing",
-    about: "Bold concept, needed a bold site. I built a fast landing page in WordPress and Elementor that captures the energy of the place. Their team can update content without touching code.",
-    technologies: ["HTML", "CSS", "JavaScript", "WordPress", "Elementor"],
-    image: PizzaBar,
-    website: "https://axethroco.com/pizza-bar/",
   },
   {
     id: 3,

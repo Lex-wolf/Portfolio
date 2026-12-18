@@ -4,7 +4,6 @@ import project3 from "../assets/profile2.webp";
 import ftp2Image from "../assets/FTP2.webp";
 import chicanaImage from "../assets/chicana-hummingbird.webp";
 import project6 from "../assets/geobrasil.webp";
-import PizzaBar from "../assets/PizzaBar.webp";
 import RoseAuto from "../assets/roseauto.webp";
 import ecWebsite from "../assets/ec-website.webp";
 import ecApp from "../assets/ec-app.webp";
@@ -155,15 +154,6 @@ export const PROJECTS = [
       "Designed and developed a sleek, responsive website for Rose Auto Service, a BMW, Audi, Mercedes, and Volkswagen specialist in Philadelphia. Built using React and Tailwind CSS to showcase services, testimonials, and location with modern UI and mobile-first design.",
     technologies: ["React", "Tailwind CSS", "Vite", "JavaScript", "SEO", "GoDaddy", "Vercel"],
     link: "https://www.roseautoservice.com",
-  }
-  ,
-  {
-    title: "Axe Thro Co's Pizza Bar",
-    image: PizzaBar,
-    description:
-      "Built a bold and modern landing page for Axe Thro Co’s Pizza Bar to capture the vibe of their wood-fired pizzas and laid-back atmosphere. Using WordPress and Elementor, I made it easy for the team to update content while keeping things fast, responsive, and visually sharp across devices. Smooth navigation and high-impact visuals make it as tasty online as their pies in person.",
-    technologies: ["HTML", "CSS", "JavaScript", "WordPress", "Elementor"],
-    link: "https://axethroco.com/pizza-bar/",
   },
   {
     title: "Nonprofit Tree Planting Community",

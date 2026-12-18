@@ -16,7 +16,6 @@ const FILES = [
   "profile2.png",
   "FTP2.png",
   "geobrasil.png",
-  "PizzaBar.png",
   "roseauto.png",
   "ec-website.png",
   "ec-app.png",
